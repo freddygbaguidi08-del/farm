@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FermeGreen Bénin — Tableau de bord</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1a6b3c;--green-l:#e8f5ee;--green-m:#2d9158;
+  --gold:#c8873a;--gold-l:#fdf3e7;
+  --red:#c0392b;--red-l:#fdf0ef;
+  --blue:#2563a8;--blue-l:#edf3fb;
+  --orange:#e67e22;--purple:#8e44ad;
+  --bg:#fff;--bg2:#f7f7f5;
+  --t:#1a1a18;--t2:#6b6b64;--b:#e8e8e0;
+}
+body{font-family:'DM Sans',sans-serif;background:#f0ede6;min-height:100vh;padding:0 0 40px}
+
+/* PHONE FRAME */
+.phone-wrap{max-width:400px;margin:30px auto;background:#1a1a18;border-radius:44px;padding:14px;box-shadow:0 32px 80px rgba(0,0,0,0.3)}
+.phone-inner{background:#f0ede6;border-radius:32px;overflow:hidden;min-height:700px}
+
+/* HEADER */
+.header{
+  background:linear-gradient(145deg,#1a6b3c 0%,#2d9158 55%,#1a5c34 100%);
+  padding:20px 20px 52px;position:relative;overflow:hidden
+}
+.header::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.05)}
+.header::after{content:'';position:absolute;bottom:-20px;left:30px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.04)}
+.header-top{display:flex;justify-content:space-between;align-items:center;position:relative;margin-bottom:16px}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-icon{width:38px;height:38px;background:rgba(255,255,255,0.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.logo-name{font-family:'DM Serif Display',serif;font-size:18px;color:#fff}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.65);margin-top:1px}
+.badge{background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size:10px;font-weight:500;padding:4px 10px;border-radius:100px;border:1px solid rgba(255,255,255,0.2)}
+.header-label{color:rgba(255,255,255,0.7);font-size:11px;position:relative}
+.header-title{font-family:'DM Serif Display',serif;font-size:24px;color:#fff;line-height:1.2;margin-top:4px;position:relative}
+
+/* TABS */
+.tabs-wrap{padding:0 16px;margin-top:-28px;position:relative;z-index:10}
+.tabs{background:#fff;border-radius:14px;padding:5px;display:flex;gap:3px;box-shadow:0 4px 20px rgba(0,0,0,0.1)}
+.tab{flex:1;padding:8px 4px;border-radius:10px;font-size:10px;font-weight:500;text-align:center;cursor:pointer;color:var(--t2);transition:all .2s;border:none;background:transparent;font-family:'DM Sans',sans-serif}
+.tab.active{background:var(--green);color:#fff}
+
+/* SECTION */
+.section{padding:14px 16px;display:none}
+.section.active{display:block}
+
+/* METRIC GRID */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.metric{background:#fff;border:1px solid var(--b);border-radius:12px;padding:12px}
+.mlabel{font-size:10px;color:var(--t2);margin-bottom:5px}
+.mval{font-size:20px;font-weight:600;color:var(--t);line-height:1}
+.msub{font-size:10px;margin-top:3px}
+.msub.up{color:var(--green-m)}
+.msub.neutral{color:var(--t2)}
+
+/* ROI CARD */
+.roi-card{background:linear-gradient(135deg,#1a6b3c,#2d9158);border-radius:14px;padding:16px;margin-bottom:12px;color:#fff}
+.roi-lbl{font-size:11px;opacity:.8;margin-bottom:4px}
+.roi-val{font-family:'DM Serif Display',serif;font-size:28px;margin-bottom:6px}
+.roi-desc{font-size:10px;opacity:.75;line-height:1.5;margin-bottom:12px}
+.roi-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.rs{background:rgba(255,255,255,0.12);border-radius:8px;padding:8px;text-align:center}
+.rs-val{font-size:14px;font-weight:600}
+.rs-lbl{font-size:9px;opacity:.7;margin-top:2px}
+
+/* CARD */
+.card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:12px}
+.card-title{font-size:12px;font-weight:600;color:var(--t);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.pill{font-size:9px;padding:2px 8px;border-radius:100px;background:var(--green-l);color:var(--green);font-weight:500}
+
+/* BARS */
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:flex;align-items:center;gap:8px}
+.bar-lbl{font-size:10px;color:var(--t2);width:68px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:20px;background:var(--bg2);border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:7px;font-size:9px;font-weight:500;color:#fff}
+.bar-val{font-size:9px;color:var(--t2);width:58px;flex-shrink:0;text-align:right}
+
+/* ANIMAL CARDS */
+.animal-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.ac{background:#fff;border:1px solid var(--b);border-radius:12px;overflow:hidden}
+.ac-head{padding:10px 10px 6px}
+.ac-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:6px}
+.ac-name{font-size:10px;font-weight:500;color:var(--t)}
+.ac-count{font-size:20px;font-weight:600;line-height:1.1}
+.ac-body{background:var(--bg2);padding:8px 10px;font-size:9px;color:var(--t2);line-height:1.7}
+
+/* TIMELINE */
+.tl{position:relative;padding-left:18px}
+.tl::before{content:'';position:absolute;left:5px;top:4px;bottom:4px;width:1.5px;background:var(--b)}
+.tl-item{position:relative;padding:0 0 16px 12px}
+.tl-dot{position:absolute;left:-13px;top:2px;width:12px;height:12px;border-radius:50%;border:2px solid #f0ede6}
+.tl-dot.done{background:var(--green-m)}
+.tl-dot.curr{background:var(--gold);box-shadow:0 0 0 3px var(--gold-l)}
+.tl-dot.next{background:var(--b)}
+.tl-phase{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.tl-phase.done{color:var(--green-m)}
+.tl-phase.curr{color:var(--gold)}
+.tl-phase.next{color:var(--t2)}
+.tl-title{font-size:12px;font-weight:500;color:var(--t);margin-bottom:3px}
+.tl-tasks{display:flex;flex-direction:column;gap:2px}
+.tl-task{font-size:10px;color:var(--t2);display:flex;gap:5px;align-items:flex-start}
+.tl-task::before{content:'›';flex-shrink:0;color:var(--b)}
+
+/* AUTO GRID */
+.auto-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.auto-card{background:#fff;border:1px solid var(--b);border-radius:12px;padding:12px}
+.auto-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:6px}
+.auto-name{font-size:11px;font-weight:500;color:var(--t);margin-bottom:3px}
+.auto-desc{font-size:10px;color:var(--t2);line-height:1.4;margin-bottom:6px}
+.auto-cost{font-size:9px;background:var(--green-l);color:var(--green);padding:2px 8px;border-radius:100px;display:inline-block;font-weight:500}
+
+/* PROGRESS */
+.prog-row{margin-bottom:10px}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px}
+.prog-lbl{color:var(--t)}
+.prog-val{color:var(--t2)}
+.prog-track{height:7px;background:var(--bg2);border-radius:100px;overflow:hidden}
+.prog-fill{height:100%;border-radius:100px}
+
+/* RAPPORT */
+.rapport{background:#fff;border:1px solid var(--b);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.rapport-head{background:var(--bg2);padding:10px 14px;border-bottom:1px solid var(--b);display:flex;justify-content:space-between;font-size:11px}
+.rapport-head-l{font-weight:500;color:var(--t)}
+.rapport-head-r{color:var(--t2);font-size:10px}
+.rapport-body{padding:10px 14px;display:flex;flex-direction:column;gap:5px}
+.rrow{display:flex;gap:6px;align-items:flex-start;font-size:11px}
+.ric{font-size:13px;flex-shrink:0;line-height:1.4}
+.rkey{font-weight:500;color:var(--t);flex-shrink:0}
+.rval{color:var(--t2)}
+.rval.ok{color:var(--green-m)}
+.rval.warn{color:var(--gold)}
+
+/* RISK */
+.risk-item{display:flex;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px solid var(--b)}
+.risk-item:last-child{border-bottom:none}
+.risk-lvl{font-size:9px;font-weight:500;padding:2px 7px;border-radius:100px;flex-shrink:0;margin-top:1px}
+.lvl-h{background:var(--red-l);color:var(--red)}
+.lvl-m{background:var(--gold-l);color:var(--gold)}
+.lvl-l{background:var(--green-l);color:var(--green)}
+.risk-name{font-size:11px;font-weight:500;color:var(--t)}
+.risk-action{font-size:10px;color:var(--t2);margin-top:2px}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;background:#fff;border-top:1px solid var(--b);padding:8px 0 14px}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8px;color:var(--t2);font-weight:500}
+.nav-item.active{color:var(--green)}
+.nav-ico{font-size:20px}
+</style>
+</head>
+<body>
+
+<div class="phone-wrap">
+<div class="phone-inner">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="logo-row">
+        <div class="logo-icon">🌿</div>
+        <div>
+          <div class="logo-name">FermeGreen</div>
+          <div class="logo-sub">Bénin · Dashboard investisseur</div>
+        </div>
+      </div>
+      <div class="badge">Investisseur</div>
+    </div>
+    <div class="header-label">Vue d'ensemble</div>
+    <div class="header-title">Ferme Agropastorale<br>Semi-automatisée</div>
+  </div>
+
+  <div class="tabs-wrap">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('vue',this)">Général</button>
+      <button class="tab" onclick="showTab('animaux',this)">Animaux</button>
+      <button class="tab" onclick="showTab('budget',this)">Budget</button>
+      <button class="tab" onclick="showTab('auto',this)">Auto</button>
+      <button class="tab" onclick="showTab('suivi',this)">Suivi</button>
+    </div>
+  </div>
+
+  <!-- VUE GÉNÉRALE -->
+  <div class="section active" id="tab-vue">
+    <div class="metrics">
+      <div class="metric"><div class="mlabel">Investissement total</div><div class="mval">3,5M</div><div class="msub neutral">FCFA</div></div>
+      <div class="metric"><div class="mlabel">Retour invest.</div><div class="mval">22 mois</div><div class="msub up">✓ Réaliste</div></div>
+      <div class="metric"><div class="mlabel">Bénéfice net An 1</div><div class="mval">3,1M</div><div class="msub up">↑ FCFA</div></div>
+      <div class="metric"><div class="mlabel">Travail gérant/jour</div><div class="mval">2h</div><div class="msub up">↓ Semi-auto</div></div>
+    </div>
+
+    <div class="roi-card">
+      <div class="roi-lbl">Projection bénéfice net</div>
+      <div class="roi-val">7 239 000 FCFA</div>
+      <div class="roi-desc">Estimé en année 3 après remboursement complet et doublement du cheptel</div>
+      <div class="roi-stats">
+        <div class="rs"><div class="rs-val">3,1M</div><div class="rs-lbl">An 1</div></div>
+        <div class="rs"><div class="rs-val">4,9M</div><div class="rs-lbl">An 2</div></div>
+        <div class="rs"><div class="rs-val">7,2M</div><div class="rs-lbl">An 3</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Revenus bruts An 1 <span class="pill">7,5M FCFA</span></div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lbl">Poulets</div><div class="bar-track"><div class="bar-fill" style="width:52%;background:#e67e22">52%</div></div><div class="bar-val">3 888 000</div></div>
+        <div class="bar-row"><div class="bar-lbl">Lapins</div><div class="bar-track"><div class="bar-fill" style="width:30%;background:#8e44ad">30%</div></div><div class="bar-val">2 275 000</div></div>
+        <div class="bar-row"><div class="bar-lbl">Moutons</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:#1a6b3c">18%</div></div><div class="bar-val">1 400 000</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Plan 90 jours</div>
+      <div class="tl">
+        <div class="tl-item">
+          <div class="tl-dot done"></div>
+          <div class="tl-phase done">Phase 1 — Sem. 1-2</div>
+          <div class="tl-title">Terrain et autorisations</div>
+          <div class="tl-tasks">
+            <div class="tl-task">Visiter 5-8 terrains dans un rayon de 60 km</div>
+            <div class="tl-task">Signer le bail (150 000 FCFA/an)</div>
+            <div class="tl-task">Autorisation mairie + ANEPAE</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot curr"></div>
+          <div class="tl-phase curr">Phase 2 — Sem. 3-6</div>
+          <div class="tl-title">Construction et équipements</div>
+          <div class="tl-tasks">
+            <div class="tl-task">Construire les 5 bâtiments</div>
+            <div class="tl-task">Installer solaire + abreuvoirs + caméras</div>
+            <div class="tl-task">Recruter le gérant</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot next"></div>
+          <div class="tl-phase next">Phase 3 — Sem. 7-8</div>
+          <div class="tl-title">Formation du gérant</div>
+          <div class="tl-tasks">
+            <div class="tl-task">5 jours avec technicien avicole</div>
+            <div class="tl-task">Mise en place rapport WhatsApp</div>
+          </div>
+        </div>
+        <div class="tl-item" style="padding-bottom:0">
+          <div class="tl-dot next"></div>
+          <div class="tl-phase next">Phase 4 — Sem. 9-12</div>
+          <div class="tl-title">Lancement des 3 élevages</div>
+          <div class="tl-tasks">
+            <div class="tl-task">200 poussins + 12 lapins + 17 moutons</div>
+            <div class="tl-task">1ers contacts restaurants Cotonou</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANIMAUX -->
+  <div class="section" id="tab-animaux">
+    <div class="animal-grid">
+      <div class="ac">
+        <div class="ac-head">
+          <div class="ac-icon" style="background:#fff8e1">🐔</div>
+          <div class="ac-name">Poulets</div>
+          <div class="ac-count" style="color:#e67e22">200</div>
+        </div>
+        <div class="ac-body">Cobb 500<br>45j / cycle<br>6 rotations/an<br>&lt; 8% mortalité</div>
+      </div>
+      <div class="ac">
+        <div class="ac-head">
+          <div class="ac-icon" style="background:#f3e5f5">🐇</div>
+          <div class="ac-name">Lapins</div>
+          <div class="ac-count" style="color:#8e44ad">12</div>
+        </div>
+        <div class="ac-body">10F + 2M<br>400 jeunes/an<br>6-8 lapereaux<br>6 portées/an</div>
+      </div>
+      <div class="ac">
+        <div class="ac-head">
+          <div class="ac-icon" style="background:#e8f5ee">🐑</div>
+          <div class="ac-name">Moutons</div>
+          <div class="ac-count" style="color:#1a6b3c">17</div>
+        </div>
+        <div class="ac-body">Djallonké<br>15 brebis + 2♂<br>27 agneaux/an<br>Tabaski ×2,5</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Marge brute par élevage (An 1)</div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lbl">Poulets</div><div class="bar-track"><div class="bar-fill" style="width:41%;background:#e67e22">41%</div></div><div class="bar-val">2 208 000</div></div>
+        <div class="bar-row"><div class="bar-lbl">Lapins</div><div class="bar-track"><div class="bar-fill" style="width:38%;background:#8e44ad">38%</div></div><div class="bar-val">2 045 000</div></div>
+        <div class="bar-row"><div class="bar-lbl">Moutons</div><div class="bar-track"><div class="bar-fill" style="width:21%;background:#1a6b3c">21%</div></div><div class="bar-val">1 180 000</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Prix de vente par produit</div>
+      <div style="display:flex;flex-direction:column;gap:0">
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b);font-size:11px"><span style="color:var(--t2)">Poulet vivant 2kg</span><span style="font-weight:500;color:var(--t)">3 600 FCFA</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b);font-size:11px"><span style="color:var(--t2)">Lapin entier 2,5kg</span><span style="font-weight:500;color:var(--t)">6 500 FCFA</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b);font-size:11px"><span style="color:var(--t2)">Mouton adulte moyen</span><span style="font-weight:500;color:var(--t)">70 000 FCFA</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:11px"><span style="color:var(--t2)">Mouton Tabaski</span><span style="font-weight:500;color:var(--green)">90 000+ FCFA</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Canaux de vente</div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lbl">Restaurants</div><div class="bar-track"><div class="bar-fill" style="width:40%;background:#2563a8">40%</div></div><div class="bar-val">Premium</div></div>
+        <div class="bar-row"><div class="bar-lbl">Marchés</div><div class="bar-track"><div class="bar-fill" style="width:35%;background:#16a085">35%</div></div><div class="bar-val">Volume</div></div>
+        <div class="bar-row"><div class="bar-lbl">WhatsApp</div><div class="bar-track"><div class="bar-fill" style="width:25%;background:#27ae60">25%</div></div><div class="bar-val">Direct</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUDGET -->
+  <div class="section" id="tab-budget">
+    <div class="card">
+      <div class="card-title">Investissement initial</div>
+      <div style="background:var(--green-l);border-radius:10px;padding:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--green);font-weight:500">Total</span>
+        <span style="font-size:18px;font-weight:600;color:var(--green)">3 500 000 FCFA</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--b)">
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:#e67e22;flex-shrink:0"></div><div><div style="font-size:11px;color:var(--t)">Construction bâtiments</div><div style="font-size:9px;color:var(--t2)">57% du budget</div></div></div>
+          <span style="font-size:11px;font-weight:500">2 000 000</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--b)">
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:#3498db;flex-shrink:0"></div><div><div style="font-size:11px;color:var(--t)">Équipements semi-auto</div><div style="font-size:9px;color:var(--t2)">20% du budget</div></div></div>
+          <span style="font-size:11px;font-weight:500">700 000</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--b)">
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:#1a6b3c;flex-shrink:0"></div><div><div style="font-size:11px;color:var(--t)">Animaux de départ</div><div style="font-size:9px;color:var(--t2)">11% du budget</div></div></div>
+          <span style="font-size:11px;font-weight:500">400 000</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--b)">
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:#8e44ad;flex-shrink:0"></div><div><div style="font-size:11px;color:var(--t)">Fonds de roulement (3 mois)</div><div style="font-size:9px;color:var(--t2)">7% du budget</div></div></div>
+          <span style="font-size:11px;font-weight:500">250 000</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0">
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:#95a5a6;flex-shrink:0"></div><div><div style="font-size:11px;color:var(--t)">Terrain + admin</div><div style="font-size:9px;color:var(--t2)">4% du budget</div></div></div>
+          <span style="font-size:11px;font-weight:500">150 000</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Charges mensuelles</div>
+      <div class="bars" style="gap:10px">
+        <div class="bar-row"><div class="bar-lbl">Aliments</div><div class="bar-track"><div class="bar-fill" style="width:45%;background:#e67e22">138k</div></div><div class="bar-val">138 000</div></div>
+        <div class="bar-row"><div class="bar-lbl">Gérant</div><div class="bar-track"><div class="bar-fill" style="width:38%;background:#2d3436">60k</div></div><div class="bar-val">60 000</div></div>
+        <div class="bar-row"><div class="bar-lbl">Poussins</div><div class="bar-track"><div class="bar-fill" style="width:32%;background:#f39c12">50k</div></div><div class="bar-val">50 000</div></div>
+        <div class="bar-row"><div class="bar-lbl">Médicaments</div><div class="bar-track"><div class="bar-fill" style="width:12%;background:#e74c3c">10k</div></div><div class="bar-val">10 000</div></div>
+        <div class="bar-row"><div class="bar-lbl">Divers</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:#95a5a6">28k</div></div><div class="bar-val">28 000</div></div>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="mlabel">Charges/mois</div><div class="mval">304k</div><div class="msub neutral">FCFA</div></div>
+      <div class="metric"><div class="mlabel">Seuil rentabilité</div><div class="mval">146k</div><div class="msub up">FCFA/mois</div></div>
+    </div>
+  </div>
+
+  <!-- AUTOMATISATION -->
+  <div class="section" id="tab-auto">
+    <div class="auto-grid">
+      <div class="auto-card"><div class="auto-ico" style="background:#fff8e1">💧</div><div class="auto-name">Abreuvoirs pipettes</div><div class="auto-desc">Réservoir 200L gravité → pipettes inox. Zéro intervention eau quotidienne.</div><div class="auto-cost">60 000 FCFA</div></div>
+      <div class="auto-card"><div class="auto-ico" style="background:#e8f5ee">🌱</div><div class="auto-name">Trémies gravitaires</div><div class="auto-desc">Remplissage tous les 3-4 jours. Réduit le temps d'intervention de 70%.</div><div class="auto-cost">40 000 FCFA</div></div>
+      <div class="auto-card"><div class="auto-ico" style="background:#fdf3e7">☀️</div><div class="auto-name">Installation solaire</div><div class="auto-desc">Panneau 200W + batterie 100Ah. Zéro dépendance au réseau SBEE.</div><div class="auto-cost">200 000 FCFA</div></div>
+      <div class="auto-card"><div class="auto-ico" style="background:#edf3fb">📷</div><div class="auto-name">Caméras 4G solaires</div><div class="auto-desc">2 caméras Reolink 4G. Surveillance en temps réel sur smartphone.</div><div class="auto-cost">100 000 FCFA</div></div>
+      <div class="auto-card"><div class="auto-ico" style="background:#f3e5f5">🌬️</div><div class="auto-name">Brumisation solaire</div><div class="auto-desc">4 buses + pompe 12V. -30% mortalité par chaleur en saison chaude.</div><div class="auto-cost">100 000 FCFA</div></div>
+      <div class="auto-card"><div class="auto-ico" style="background:#e8f5ee">🚰</div><div class="auto-name">Citerne flotteur</div><div class="auto-desc">2 000L avec valve auto pour moutons. Se remplit seul dès que niveau baisse.</div><div class="auto-cost">80 000 FCFA</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tâches quotidiennes du gérant</div>
+      <div class="prog-row"><div class="prog-top"><span class="prog-lbl">Inspection animaux (matin + soir)</span><span class="prog-val">30 min</span></div><div class="prog-track"><div class="prog-fill" style="width:50%;background:#1a6b3c"></div></div></div>
+      <div class="prog-row"><div class="prog-top"><span class="prog-lbl">Vérification eau et aliment</span><span class="prog-val">15 min</span></div><div class="prog-track"><div class="prog-fill" style="width:25%;background:#2d9158"></div></div></div>
+      <div class="prog-row"><div class="prog-top"><span class="prog-lbl">Nettoyage rapide zones critiques</span><span class="prog-val">20 min</span></div><div class="prog-track"><div class="prog-fill" style="width:33%;background:#4aab73"></div></div></div>
+      <div class="prog-row"><div class="prog-top"><span class="prog-lbl">Rapport WhatsApp investisseur</span><span class="prog-val">10 min</span></div><div class="prog-track"><div class="prog-fill" style="width:17%;background:#7dc8a0"></div></div></div>
+      <div style="margin-top:8px;background:var(--green-l);border-radius:8px;padding:9px 12px;font-size:11px;color:var(--green)">✅ Total estimé : 2h / jour grâce aux équipements semi-automatiques</div>
+    </div>
+  </div>
+
+  <!-- SUIVI -->
+  <div class="section" id="tab-suivi">
+    <div class="rapport">
+      <div class="rapport-head">
+        <div class="rapport-head-l">Rapport hebdomadaire</div>
+        <div class="rapport-head-r">Semaine 14 · WhatsApp</div>
+      </div>
+      <div class="rapport-body">
+        <div class="rrow"><div class="ric">🐔</div><div><span class="rkey">POULETS : </span><span class="rval ok">196 / Mortalités : 4 / Stock : 5 jours</span></div></div>
+        <div class="rrow"><div class="ric">🐇</div><div><span class="rkey">LAPINS : </span><span class="rval ok">10 femelles / 3 portées / 18 naissances</span></div></div>
+        <div class="rrow"><div class="ric">🐑</div><div><span class="rkey">MOUTONS : </span><span class="rval ok">17 effectifs / 0 naissances / 2 ventes</span></div></div>
+        <div class="rrow"><div class="ric">💰</div><div><span class="rkey">Recettes : </span><span class="rval ok">145 000 FCFA</span></div></div>
+        <div class="rrow"><div class="ric">💸</div><div><span class="rkey">Dépenses : </span><span class="rval warn">78 000 FCFA (aliments + médicaments)</span></div></div>
+        <div class="rrow"><div class="ric">🔧</div><div><span class="rkey">Problèmes : </span><span class="rval ok">Aucun signalé</span></div></div>
+        <div class="rrow"><div class="ric">📸</div><div><span class="rkey">Photos : </span><span class="rval ok">12 photos jointes</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Matrice des risques</div>
+      <div class="risk-item"><div class="risk-lvl lvl-h">Élevé</div><div><div class="risk-name">Épizootie (Newcastle)</div><div class="risk-action">→ Vaccination stricte + vide sanitaire 15j</div></div></div>
+      <div class="risk-item"><div class="risk-lvl lvl-m">Moyen</div><div><div class="risk-name">Mauvais gérant</div><div class="risk-action">→ Caméras + rapport hebdo + prime résultats</div></div></div>
+      <div class="risk-item"><div class="risk-lvl lvl-m">Moyen</div><div><div class="risk-name">Vol d'animaux</div><div class="risk-action">→ Gérant résident + clôture barbelée</div></div></div>
+      <div class="risk-item"><div class="risk-lvl lvl-l">Faible</div><div><div class="risk-name">Chute des prix marché</div><div class="risk-action">→ Triple production diversifie le risque</div></div></div>
+      <div class="risk-item"><div class="risk-lvl lvl-l">Faible</div><div><div class="risk-name">Manque d'eau</div><div class="risk-action">→ Citerne 2 000L + accord puits voisin</div></div></div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="mlabel">KPI mortalité poulets</div><div class="mval">&lt;8%</div><div class="msub up">Cible M6</div></div>
+      <div class="metric"><div class="mlabel">KPI lapins sevrés/mois</div><div class="mval">30</div><div class="msub up">Cible M6</div></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active"><div class="nav-ico">📊</div>Dashboard</div>
+    <div class="nav-item"><div class="nav-ico">📷</div>Caméras</div>
+    <div class="nav-item"><div class="nav-ico">💬</div>Gérant</div>
+    <div class="nav-item"><div class="nav-ico">💰</div>Finances</div>
+  </div>
+
+</div>
+</div>
+
+<script>
+function showTab(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
